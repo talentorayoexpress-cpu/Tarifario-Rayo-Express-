@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarificador Rayo Express</title>
+    <!-- Tailwind CSS para el diseño estilizado -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para íconos interactivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Animaciones para transiciones fluidas */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Encabezado Principal -->
+    <header class="bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 shadow-lg text-slate-950 py-4 px-4 sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-slate-950 text-amber-400 p-2.5 rounded-xl shadow-inner animate-pulse">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight">RAYO EXPRESS</h1>
+                    <p class="text-xs font-semibold opacity-90">Calculadora de Tarifas Oficial</p>
+                </div>
+            </div>
+            <div class="bg-slate-950/20 px-3 py-1 rounded-full text-xs font-bold border border-slate-950/10">
+                Mínima: ₡1.000 / ₡800
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor del Contenido -->
+    <main class="max-w-md w-full mx-auto px-4 py-6 flex-grow space-y-6">
+        
+        <!-- Tarjeta de Configuración y Cálculo -->
+        <div class="bg-slate-800 rounded-3xl p-6 border border-slate-700 shadow-2xl relative overflow-hidden">
+            <!-- Efecto de luz trasera -->
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
+            
+            <div class="flex items-center space-x-2 mb-5">
+                <i class="fa-solid fa-calculator text-amber-400 text-lg"></i>
+                <h2 class="text-sm font-bold tracking-wider uppercase text-slate-400">Calcular Viaje</h2>
+            </div>
+
+            <!-- Paso 1: Selección de Tarifa -->
+            <div class="mb-5">
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-2">1. Selecciona la Tarifa por Km</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btnTarifa220" onclick="selectRate(220)" class="transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-slate-700/50 border-transparent text-slate-300 hover:bg-slate-700 hover:text-white">
+                        <span class="text-2xl font-extrabold">₡220</span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider opacity-75">Por Kilómetro</span>
+                    </button>
+                    <button id="btnTarifa250" onclick="selectRate(250)" class="transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-slate-700/50 border-transparent text-slate-300 hover:bg-slate-700 hover:text-white">
+                        <span class="text-2xl font-extrabold">₡250</span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider opacity-75">Por Kilómetro</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paso 2: Modo de Kilometraje -->
+            <div class="mb-5">
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-2">2. Tipo de Distancia</label>
+                <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl">
+                    <button id="btnModoIda" onclick="setDistMode('ida')" class="py-2 px-3 text-xs font-bold rounded-lg transition-all-300 bg-amber-500 text-slate-950 shadow">
+                        Solo Ida (X2)
+                    </button>
+                    <button id="btnModoTotal" onclick="setDistMode('total')" class="py-2 px-3 text-xs font-bold rounded-lg transition-all-300 text-slate-400 hover:text-slate-200">
+                        Ida y Vuelta (Fijo)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paso 3: Entrada de Kilómetros -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <label id="lblKilometros" class="block text-xs font-semibold uppercase text-slate-400">3. Distancia de Ida (Km)</label>
+                    <span id="badgeMath" class="text-[11px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-md"></span>
+                </div>
+                <div class="relative flex items-center">
+                    <input 
+                        type="number" 
+                        id="inputKm" 
+                        step="0.1" 
+                        min="0" 
+                        placeholder="Ej. 4.5" 
+                        oninput="calculateTariff()"
+                        class="w-full bg-slate-900 border-2 border-slate-700 rounded-2xl py-4 pl-12 pr-16 text-xl font-bold text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all"
+                    >
+                    <div class="absolute left-4 text-slate-500 text-lg">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <div class="absolute right-4 text-slate-400 font-extrabold text-sm">
+                        Km
+                    </div>
+                </div>
+                
+                <!-- Deslizador rápido para usar con una mano -->
+                <div class="mt-4 px-1">
+                    <input 
+                        type="range" 
+                        id="rangeKm" 
+                        min="0.5" 
+                        max="25" 
+                        step="0.5" 
+                        value="1" 
+                        oninput="syncSliderToInput(this.value)" 
+                        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                    >
+                    <div class="flex justify-between text-[10px] text-slate-500 font-bold mt-1">
+                        <span>0.5 km</span>
+                        <span>5 km</span>
+                        <span>10 km</span>
+                        <span>15 km</span>
+                        <span>20 km</span>
+                        <span>25+ km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resultado del Cálculo -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700/60 rounded-2xl p-5 mb-5 shadow-inner">
+                <div class="text-center mb-3">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Tarifa Total Calculada</p>
+                    <div class="flex items-center justify-center space-x-1.5 mt-1 text-amber-400">
+                        <span class="text-3xl font-extrabold" id="resultPrice">₡0</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-3 space-y-2 text-xs font-medium text-slate-300">
+                    <div class="flex justify-between">
+                        <span>Distancia total de la moto (Ida y Vuelta):</span>
+                        <span id="detailDistTotal" class="font-bold text-white">0.0 km</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Primer Km (Mínima base):</span>
+                        <span id="detailMinimo" class="font-bold text-white">₡0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span id="labelKmExtra">Km adicionales:</span>
+                        <span id="detailKmExtraVal" class="font-bold text-white">₡0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="grid grid-cols-1 gap-3">
+                <button 
+                    onclick="copyToClipboard()" 
+                    class="w-full bg-slate-700 hover:bg-slate-600 active:translate-y-0.5 transition-all duration-150 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center space-x-2 text-sm shadow-md"
+                >
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar Detalle al Portapapeles</span>
+                </button>
+                <button 
+                    onclick="saveToHistory()" 
+                    class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 active:translate-y-0.5 transition-all duration-150 font-black py-4 px-4 rounded-xl flex items-center justify-center space-x-2 text-sm shadow-lg shadow-amber-500/20"
+                >
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Guardar en el Historial</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Atajos de Distancias Frecuentes -->
+        <div class="bg-slate-800 rounded-3xl p-5 border border-slate-700 shadow-xl">
+            <div class="flex items-center space-x-2 mb-4">
+                <i class="fa-solid fa-star text-amber-400"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Atajos Rápidos de Ida</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="applyPreset(0.5)" class="bg-slate-900 hover:bg-slate-700/60 p-2.5 rounded-xl border border-slate-700/80 text-left transition-all-300">
+                    <p class="text-xs font-bold text-white">Cerca / Vecindario</p>
+                    <p class="text-[10px] text-slate-400">0.5 km (1 km total)</p>
+                </button>
+                <button onclick="applyPreset(1.5)" class="bg-slate-900 hover:bg-slate-700/60 p-2.5 rounded-xl border border-slate-700/80 text-left transition-all-300">
+                    <p class="text-xs font-bold text-white">Centro Comercial</p>
+                    <p class="text-[10px] text-slate-400">1.5 km (3 km total)</p>
+                </button>
+                <button onclick="applyPreset(3.0)" class="bg-slate-900 hover:bg-slate-700/60 p-2.5 rounded-xl border border-slate-700/80 text-left transition-all-300">
+                    <p class="text-xs font-bold text-white">Barrio Los Ángeles</p>
+                    <p class="text-[10px] text-slate-400">3 km (6 km total)</p>
+                </button>
+                <button onclick="applyPreset(5.0)" class="bg-slate-900 hover:bg-slate-700/60 p-2.5 rounded-xl border border-slate-700/80 text-left transition-all-300">
+                    <p class="text-xs font-bold text-white">Estadio Municipal</p>
+                    <p class="text-[10px] text-slate-400">5 km (10 km total)</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Historial de Servicios -->
+        <div class="bg-slate-800 rounded-3xl p-5 border border-slate-700 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Historial del Turno</h3>
+                </div>
+                <button onclick="clearHistory()" class="text-[10px] font-bold text-red-400 hover:text-red-300 transition-colors uppercase">
+                    Limpiar
+                </button>
+            </div>
+            
+            <div id="historyList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                <!-- Se llena mediante JS -->
+                <p class="text-center text-slate-500 text-xs py-4 italic">No hay servicios calculados aún en este turno.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notificación / Toast de Feedback -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 font-bold px-6 py-3 rounded-full shadow-2xl transition-all-300 transform translate-y-24 opacity-0 z-50 flex items-center space-x-2 text-sm">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastText">¡Copiado con éxito!</span>
+    </div>
+
+    <!-- Pie de Página -->
+    <footer class="bg-slate-950 text-slate-500 text-center py-4 px-4 text-[10px] border-t border-slate-800">
+        <p class="font-bold text-slate-400">Rayo Express S.A.</p>
+        <p class="mt-0.5">Barrio Los Ángeles, Pérez Zeledón. ¡Rápido como un rayo!</p>
+    </footer>
+
+    <!-- Bloque de Script de Lógica -->
+    <script>
+        // Variables de estado
+        let activeRate = 220; // Tarifa por defecto
+        let distanceMode = 'ida'; // 'ida' (se duplica) o 'total' (fijo)
+        let calculatedDetails = {
+            distanciaOriginal: 0,
+            distanciaCalculada: 0,
+            tarifaFija: 1000,
+            tarifaKmExtra: 0,
+            costoAdicional: 0,
+            total: 0
+        };
+
+        // Al iniciar la página
+        window.onload = function() {
+            selectRate(220); // Inicializa con la tarifa 220
+            loadHistory();
+        };
+
+        // Cambiar la tarifa activa
+        function selectRate(rate) {
+            activeRate = rate;
+            
+            // Actualizar interfaz visual de los botones
+            const btn220 = document.getElementById('btnTarifa220');
+            const btn250 = document.getElementById('btnTarifa250');
+            
+            if (rate === 220) {
+                btn220.className = "transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-amber-500/10 border-amber-500 text-amber-400 shadow-lg shadow-amber-500/5";
+                btn250.className = "transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-slate-700/50 border-transparent text-slate-300 hover:bg-slate-700 hover:text-white";
+            } else {
+                btn250.className = "transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-amber-500/10 border-amber-500 text-amber-400 shadow-lg shadow-amber-500/5";
+                btn220.className = "transition-all-300 py-3.5 px-4 rounded-2xl border-2 flex flex-col items-center justify-center bg-slate-700/50 border-transparent text-slate-300 hover:bg-slate-700 hover:text-white";
+            }
+            
+            calculateTariff();
+        }
+
+        // Configurar el tipo de cálculo (ida o total)
+        function setDistMode(mode) {
+            distanceMode = mode;
+            const btnIda = document.getElementById('btnModoIda');
+            const btnTotal = document.getElementById('btnModoTotal');
+            const lblKm = document.getElementById('lblKilometros');
+
+            if (mode === 'ida') {
+                btnIda.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all-300 bg-amber-500 text-slate-950 shadow";
+                btnTotal.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all-300 text-slate-400 hover:text-slate-200";
+                lblKm.innerText = "3. Distancia de Ida (Km)";
+            } else {
+                btnTotal.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all-300 bg-amber-500 text-slate-950 shadow";
+                btnIda.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all-300 text-slate-400 hover:text-slate-200";
+                lblKm.innerText = "3. Distancia Total Ida y Vuelta (Km)";
+            }
+            calculateTariff();
+        }
+
+        // Sincronizar el deslizador móvil con la entrada numérica
+        function syncSliderToInput(val) {
+            document.getElementById('inputKm').value = val;
+            calculateTariff();
+        }
+
+        // Aplicar atajo rápido
+        function applyPreset(km) {
+            document.getElementById('inputKm').value = km;
+            document.getElementById('rangeKm').value = km;
+            setDistMode('ida'); // Los atajos de arriba por defecto son de ida
+            calculateTariff();
+            showToast("Atajo aplicado: " + km + " km de ida");
+        }
+
+        // Cálculo matemático principal según las nuevas reglas de cobro
+        function calculateTariff() {
+            const inputVal = parseFloat(document.getElementById('inputKm').value);
+            
+            if (isNaN(inputVal) || inputVal <= 0) {
+                // UI en Cero
+                document.getElementById('resultPrice').innerText = "₡0";
+                document.getElementById('detailDistTotal').innerText = "0.0 km";
+                document.getElementById('detailMinimo').innerText = "₡0";
+                document.getElementById('labelKmExtra').innerText = "Km adicionales:";
+                document.getElementById('detailKmExtraVal').innerText = "₡0";
+                document.getElementById('badgeMath').innerText = "";
+                
+                calculatedDetails = { distanciaOriginal: 0, distanciaCalculada: 0, tarifaFija: 1000, tarifaKmExtra: 0, costoAdicional: 0, total: 0 };
+                return;
+            }
+
+            // Calcular distancia total de la moto (ida y vuelta)
+            let distanciaTotal = 0;
+            if (distanceMode === 'ida') {
+                distanciaTotal = inputVal * 2;
+                document.getElementById('badgeMath').innerText = `${inputVal} km x 2 = ${distanciaTotal.toFixed(1)} km total`;
+            } else {
+                distanciaTotal = inputVal;
+                document.getElementById('badgeMath').innerText = `${distanciaTotal.toFixed(1)} km total`;
+            }
+
+            let tarifaMinima = 1000;
+            let totalTarifa = 0;
+            let kmAdicionales = 0;
+            let costoAdicional = 0;
+
+            // REGLAS NUEVAS:
+            if (distanciaTotal <= 1.0) {
+                // Tarifa mínima de 1.000 hasta 1 km total
+                tarifaMinima = 1000;
+                kmAdicionales = 0;
+                costoAdicional = 0;
+                totalTarifa = tarifaMinima;
+            } else if (distanciaTotal <= 1.5) {
+                // Entre 1.0 km y 1.5 km total: el primer km se calcula sobre base ₡1.000
+                tarifaMinima = 1000;
+                kmAdicionales = distanciaTotal - 1.0;
+                costoAdicional = Math.round(kmAdicionales * activeRate);
+                totalTarifa = tarifaMinima + costoAdicional;
+            } else {
+                // Después de 1.5 km total: el primer km baja a base ₡800
+                tarifaMinima = 800;
+                kmAdicionales = distanciaTotal - 1.0;
+                costoAdicional = Math.round(kmAdicionales * activeRate);
+                totalTarifa = tarifaMinima + costoAdicional;
+            }
+
+            // Guardar para uso de historial/compartir
+            calculatedDetails = {
+                distanciaOriginal: inputVal,
+                distanciaCalculada: distanciaTotal,
+                tarifaFija: tarifaMinima,
+                tarifaKmExtra: activeRate,
+                costoAdicional: costoAdicional,
+                total: totalTarifa
+            };
+
+            // Actualizar la interfaz gráfica
+            document.getElementById('resultPrice').innerText = `₡${totalTarifa.toLocaleString('es-CR')}`;
+            document.getElementById('detailDistTotal').innerText = `${distanciaTotal.toFixed(1)} km`;
+            document.getElementById('detailMinimo').innerText = `₡${tarifaMinima.toLocaleString('es-CR')}`;
+            document.getElementById('labelKmExtra').innerText = `Km extra (${kmAdicionales.toFixed(1)} km × ₡${activeRate}):`;
+            document.getElementById('detailKmExtraVal').innerText = `₡${costoAdicional.toLocaleString('es-CR')}`;
+        }
+
+        // Copiar resumen del servicio al portapapeles
+        function copyToClipboard() {
+            if (calculatedDetails.total === 0) {
+                showToast("Por favor, ingresa los kilómetros primero", true);
+                return;
+            }
+
+            const modoTexto = distanceMode === 'ida' ? 'Ida y vuelta (autocalculado)' : 'Ida y vuelta directo';
+            const textoCopiar = `⚡ *RAYO EXPRESS - SERVICIO* ⚡\n` +
+                                `=========================\n` +
+                                `📍 *Detalle del Envío:*\n` +
+                                `• Distancia: ${calculatedDetails.distanciaCalculada.toFixed(1)} km (${modoTexto})\n` +
+                                `• Primer Km (Mínima Base): ₡${calculatedDetails.tarifaFija.toLocaleString('es-CR')}\n` +
+                                `• Recorrido adicional: ₡${calculatedDetails.costoAdicional.toLocaleString('es-CR')} (Tarifa: ₡${calculatedDetails.tarifaKmExtra}/km)\n` +
+                                `=========================\n` +
+                                `💰 *TARIFA TOTAL: ₡${calculatedDetails.total.toLocaleString('es-CR')}*\n` +
+                                `¡Rápido como un rayo! 🏍️⚡`;
+
+            // Crear un textarea oculto temporal para ejecutar la copia compatible con iframe/móviles
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textoCopiar;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            tempTextArea.setSelectionRange(0, 99999); // Para móviles
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("¡Resumen copiado para WhatsApp! 💬");
+                } else {
+                    showToast("Error al copiar", true);
+                }
+            } catch (err) {
+                showToast("No se pudo copiar de forma automática", true);
+            }
+
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Mostrar aviso emergente temporal
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            
+            toastText.innerText = message;
+            
+            if (isError) {
+                toast.className = toast.className.replace('bg-amber-500 text-slate-950', 'bg-red-500 text-white');
+            } else {
+                toast.className = toast.className.replace('bg-red-500 text-white', 'bg-amber-500 text-slate-950');
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2500);
+        }
+
+        // Guardar servicio en el historial local
+        function saveToHistory() {
+            if (calculatedDetails.total === 0) {
+                showToast("Realiza un cálculo antes de guardar", true);
+                return;
+            }
+
+            const timestamp = new Date().toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+            const item = {
+                hora: timestamp,
+                distancia: calculatedDetails.distanciaCalculada,
+                tarifa: calculatedDetails.tarifaKmExtra,
+                total: calculatedDetails.total
+            };
+
+            let history = JSON.parse(localStorage.getItem('rayo_history')) || [];
+            history.unshift(item); // Agregar al inicio
+            localStorage.setItem('rayo_history', JSON.stringify(history));
+
+            loadHistory();
+            showToast("Servicio guardado en el historial");
+        }
+
+        // Cargar el historial en pantalla
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            let history = JSON.parse(localStorage.getItem('rayo_history')) || [];
+
+            if (history.length === 0) {
+                historyList.innerHTML = `<p class="text-center text-slate-500 text-xs py-4 italic">No hay servicios calculados aún en este turno.</p>`;
+                return;
+            }
+
+            let html = '';
+            history.forEach((item, index) => {
+                html += `
+                <div class="bg-slate-900 border border-slate-700/60 p-3 rounded-xl flex justify-between items-center hover:border-slate-600 transition-all">
+                    <div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-xs text-slate-400 font-bold">${item.hora}</span>
+                            <span class="text-[9px] bg-slate-800 text-amber-400 font-black px-1.5 py-0.5 rounded-full">₡${item.tarifa}/km</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 font-medium mt-0.5">Recorrido total: ${item.distancia.toFixed(1)} km</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-black text-amber-400">₡${item.total.toLocaleString('es-CR')}</span>
+                    </div>
+                </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+
+        // Limpiar historial
+        function clearHistory() {
+            localStorage.removeItem('rayo_history');
+            loadHistory();
+            showToast("Historial borrado");
+        }
+    </script>
+</body>
+</html>
